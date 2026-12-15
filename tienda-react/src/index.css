@@ -288,3 +288,51 @@ footer {
   padding: 0.5rem 0;
   border-bottom: 1px solid var(--color-borde);
 }
+
+/* ===== Etiqueta de oferta (Clase 17 - tarea) ===== */
+.etiqueta-oferta {
+  display: inline-block;
+  background: #dc2626;
+  color: white;
+  font-size: 0.8rem;
+  font-weight: bold;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+}
+
+/* ===== Tarjetas del mismo tamaño ===== */
+.productos {
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+}
+.producto {
+  position: relative;
+  height: 100%;
+}
+.producto img {
+  flex-shrink: 0;
+}
+.producto h3 {
+  /* título siempre de 2 líneas, aunque sea corto o largo */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: calc(2 * 1.2em);
+  line-height: 1.2;
+}
+.producto .boton {
+  margin: auto 1rem 1rem; /* empuja el botón al fondo de la tarjeta */
+  text-align: center;
+  border: none;
+  cursor: pointer;
+}
+.producto .boton:disabled {
+  background: #94a3b8;
+  cursor: not-allowed;
+}
+.producto .etiqueta-oferta {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+}
