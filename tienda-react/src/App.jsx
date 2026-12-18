@@ -1,25 +1,36 @@
 import { useState, useEffect } from "react";
-import TarjetaProducto from "./components/TarjetaProducto";
-import Carrito from "./components/Carrito";
 import Header from "./components/Header";
+import Filtros from "./components/Filtros";
+import ListaProductos from "./components/ListaProductos";
+import DetalleProducto from "./components/DetalleProducto";
+import Carrito from "./components/Carrito";
 import Footer from "./components/Footer";
+import Hero from "./components/Hero";
+import Contacto from "./components/Contacto";
+import Checkout from "./components/Checkout";
 
 const adaptar = (p) => ({
-  id: p.id,
-  nombre: p.title,
-  precio: p.price,
-  stock: p.stock,
-  categoria: p.category,
-  imagen: p.thumbnail,
+  id: p.id, nombre: p.title, precio: p.price,
+  stock: p.stock, categoria: p.category, imagen: p.thumbnail,
+  descripcion: p.description,
   oferta: p.discountPercentage >= 10, // Clase 17 (tarea): etiqueta «Oferta»
 });
 
 function App() {
+  // Datos remotos
   const [productos, setProductos] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
+  const [intento, setIntento] = useState(0); // Clase 19 (tarea): sube al tocar «Reintentar»
+
+  // Interfaz
   const [busqueda, setBusqueda] = useState("");
   const [categoria, setCategoria] = useState("todas");
+  const [seleccionado, setSeleccionado] = useState(null);
+  // 🔧 Extra: página visible ("inicio", "contacto" o "checkout"), sin librería de rutas
+  const [pagina, setPagina] = useState("inicio");
+
+  // Carrito (con persistencia)
   const [carrito, setCarrito] = useState(() => {
     const guardado = localStorage.getItem("carrito");
     return guardado ? JSON.parse(guardado) : [];
@@ -28,9 +39,9 @@ function App() {
   useEffect(() => {
     const cargar = async () => {
       try {
-        const respuesta = await fetch("https://dummyjson.com/products?limit=12");
-        if (!respuesta.ok) throw new Error("Error " + respuesta.status);
-        const datos = await respuesta.json();
+        const r = await fetch("https://dummyjson.com/products?limit=20");
+        if (!r.ok) throw new Error("Error " + r.status);
+        const datos = await r.json();
         setProductos(datos.products.map(adaptar));
       } catch (e) {
         setError(e.message);
@@ -39,99 +50,108 @@ function App() {
       }
     };
     cargar();
-  }, []);
+  }, [intento]);
 
   useEffect(() => {
     localStorage.setItem("carrito", JSON.stringify(carrito));
   }, [carrito]);
 
-  const agregarAlCarrito = (producto) => {
-    const existe = carrito.find((item) => item.id === producto.id);
+  // Acciones del carrito
+  const agregar = (producto) => {
+    const existe = carrito.find((i) => i.id === producto.id);
     if (existe) {
-      setCarrito(
-        carrito.map((item) =>
-          item.id === producto.id && item.cantidad < producto.stock
-            ? { ...item, cantidad: item.cantidad + 1 }
-            : item
-        )
-      );
+      setCarrito(carrito.map((i) =>
+        i.id === producto.id && i.cantidad < producto.stock
+          ? { ...i, cantidad: i.cantidad + 1 } : i));
     } else {
       setCarrito([...carrito, { ...producto, cantidad: 1 }]);
     }
   };
 
-  const quitarDelCarrito = (id) => {
-    setCarrito(carrito.filter((item) => item.id !== id));
-  };
-
-  // Clase 18 (tarea): sumar y restar cantidad, vaciar y total de unidades
-  const sumar = (id) => {
-    setCarrito(
-      carrito.map((item) =>
-        item.id === id && item.cantidad < item.stock
-          ? { ...item, cantidad: item.cantidad + 1 }
-          : item
-      )
-    );
-  };
-
-  const restar = (id) => {
+  const cambiarCantidad = (id, cambio) => {
     setCarrito(
       carrito
-        .map((item) => (item.id === id ? { ...item, cantidad: item.cantidad - 1 } : item))
-        .filter((item) => item.cantidad > 0)
+        .map((i) => (i.id === id ? { ...i, cantidad: i.cantidad + cambio } : i))
+        .filter((i) => i.cantidad > 0)
     );
   };
 
-  const vaciarCarrito = () => setCarrito([]);
+  const quitar = (id) => setCarrito(carrito.filter((i) => i.id !== id));
+  const vaciar = () => setCarrito([]);
 
-  const totalUnidades = carrito.reduce((acc, item) => acc + item.cantidad, 0);
+  // Clase 19 (tarea): volver a pedir los productos
+  const reintentar = () => {
+    setError(null);
+    setCargando(true);
+    setIntento(intento + 1);
+  };
 
-  // Clase 18 (tarea): categorías a partir de los productos cargados
+  const navegar = (destino) => {
+    setPagina(destino);
+    window.scrollTo(0, 0);
+  };
+
+  // Datos derivados (se calculan, no se guardan en estado)
   const categorias = [...new Set(productos.map((p) => p.categoria))];
-
-  const filtrados = productos.filter(
-    (p) =>
-      p.nombre.toLowerCase().includes(busqueda.toLowerCase()) &&
-      (categoria === "todas" || p.categoria === categoria)
+  const totalUnidades = carrito.reduce((acc, i) => acc + i.cantidad, 0);
+  const filtrados = productos.filter((p) =>
+    p.nombre.toLowerCase().includes(busqueda.toLowerCase()) &&
+    (categoria === "todas" || p.categoria === categoria)
   );
-
-  // Los return van DESPUÉS de todos los hooks
-  if (cargando) return <p>Cargando productos...</p>;
-  if (error) return <p>Ocurrió un error: {error}</p>;
 
   return (
     <>
-      <Header unidades={totalUnidades} />
+      <Header totalUnidades={totalUnidades} pagina={pagina} onNavegar={navegar} />
 
-      <main>
-        <input
-          value={busqueda}
-          onChange={(e) => setBusqueda(e.target.value)}
-          placeholder="Buscar productos..."
-        />
+      {pagina === "inicio" && (
+        <>
+          <Hero />
+          <main>
+            <h2>Nuestros productos</h2>
+            <Filtros
+              busqueda={busqueda} onBusqueda={setBusqueda}
+              categoria={categoria} onCategoria={setCategoria}
+              categorias={categorias}
+            />
 
-        <select value={categoria} onChange={(e) => setCategoria(e.target.value)}>
-          <option value="todas">Todas las categorías</option>
-          {categorias.map((c) => (
-            <option key={c} value={c}>{c}</option>
-          ))}
-        </select>
+            {cargando && (
+              <p className="cargando">
+                <span className="spinner" aria-hidden="true"></span>
+                Cargando productos...
+              </p>
+            )}
+            {error && (
+              <div className="error">
+                <p>No se pudo cargar: {error}</p>
+                <button className="boton" onClick={reintentar}>Reintentar</button>
+              </div>
+            )}
+            {!cargando && !error && (
+              <ListaProductos
+                productos={filtrados}
+                onAgregar={agregar}
+                onVerDetalle={setSeleccionado}
+              />
+            )}
 
-        <section className="productos">
-          {filtrados.map((p) => (
-            <TarjetaProducto key={p.id} producto={p} onAgregar={agregarAlCarrito} />
-          ))}
-        </section>
+            <Carrito
+              items={carrito} onCambiar={cambiarCantidad} onQuitar={quitar}
+              onVaciar={vaciar} onFinalizar={() => navegar("checkout")}
+            />
+          </main>
 
-        <Carrito
-          items={carrito}
-          onQuitar={quitarDelCarrito}
-          onSumar={sumar}
-          onRestar={restar}
-          onVaciar={vaciarCarrito}
-        />
-      </main>
+          {seleccionado && (
+            <DetalleProducto
+              producto={seleccionado}
+              onCerrar={() => setSeleccionado(null)}
+              onAgregar={agregar}
+            />
+          )}
+        </>
+      )}
+
+      {pagina === "contacto" && <Contacto />}
+      {pagina === "checkout" && <Checkout items={carrito} onConfirmar={vaciar} />}
 
       <Footer />
     </>

@@ -1,8 +1,8 @@
-function Carrito({ items, onQuitar, onSumar, onRestar, onVaciar }) {
+function Carrito({ items, onCambiar, onQuitar, onVaciar, onFinalizar }) {
   const total = items.reduce((acc, i) => acc + i.precio * i.cantidad, 0);
 
   return (
-    <section className="carrito">
+    <section className="carrito" id="carrito">
       <h2>🛒 Tu carrito</h2>
 
       {items.length === 0 ? (
@@ -13,19 +13,23 @@ function Carrito({ items, onQuitar, onSumar, onRestar, onVaciar }) {
             <div key={item.id} className="item-carrito">
               <span>{item.nombre} x {item.cantidad}</span>
               <span>${(item.precio * item.cantidad).toLocaleString("es-AR")}</span>
-              <div className="acciones-carrito">
-                <button onClick={() => onRestar(item.id)}>−</button>
-                <button onClick={() => onSumar(item.id)} disabled={item.cantidad >= item.stock}>+</button>
-                <button onClick={() => onQuitar(item.id)}>🗑</button>
-              </div>
+              <button onClick={() => onCambiar(item.id, -1)}>-</button>
+              <button
+                disabled={item.cantidad >= item.stock}
+                onClick={() => onCambiar(item.id, 1)}
+              >
+                +
+              </button>
+              <button onClick={() => onQuitar(item.id)}>🗑</button>
             </div>
           ))}
           <p><strong>Total: ${total.toLocaleString("es-AR")}</strong></p>
-          <button onClick={onVaciar}>Vaciar carrito</button>
+          <button className="boton" onClick={onVaciar}>Vaciar carrito</button>
+          {/* 🔧 Extra: el «Finalizar compra» del carrito original */}
+          <button className="boton" onClick={onFinalizar}>Finalizar compra</button>
         </>
       )}
     </section>
   );
 }
-
 export default Carrito;

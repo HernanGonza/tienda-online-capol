@@ -336,3 +336,77 @@ footer {
   top: 0.5rem;
   left: 0.5rem;
 }
+
+/* ===== Clase 20: detalle de producto (modal) y filtros ===== */
+.fondo-modal {
+  position: fixed;
+  inset: 0;                      /* top, right, bottom, left = 0 */
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 100;
+}
+
+.modal {
+  background: white;
+  border-radius: var(--radio);
+  max-width: 800px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 1.5rem;
+}
+
+.boton-secundario {
+  background: transparent;
+  color: var(--color-primario);
+  border: 2px solid var(--color-primario);
+  padding: 0.5rem 1rem;
+  border-radius: var(--radio);
+  cursor: pointer;
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio);
+  margin-bottom: var(--espacio);
+}
+
+.error {
+  color: #b91c1c;
+  font-weight: bold;
+}
+
+.detalle-imagen {
+  width: 100%;
+  border-radius: var(--radio);
+}
+
+/* El botón secundario de la tarjeta queda dentro, con los mismos márgenes */
+.producto .boton-secundario {
+  margin: 0 1rem 1rem;
+}
+.producto .boton {
+  margin-bottom: 0.5rem;
+}
+
+/* ===== Clase 19 (tarea): spinner de carga ===== */
+.cargando {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.spinner {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 3px solid var(--color-borde);
+  border-top-color: var(--color-primario);
+  border-radius: 50%;
+  animation: girar 0.8s linear infinite;
+}
+@keyframes girar {
+  to { transform: rotate(360deg); }
+}
