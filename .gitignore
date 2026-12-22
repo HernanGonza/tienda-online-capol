@@ -1,6 +1,7 @@
 # Herramientas locales
 graft/
 .claude/
+.ignore
 
 # Variables de entorno y secretos
 .env

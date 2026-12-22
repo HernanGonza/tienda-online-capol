@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 
+# Variables de entorno y secretos
+.env
+.env.*
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
@@ -25,3 +29,6 @@ dist-ssr
 
 # graft's local graph cache — regenerable, not committed (run `graft build`).
 /graft/
+
+# Archivo auxiliar de graft (herramienta local)
+.ignore
