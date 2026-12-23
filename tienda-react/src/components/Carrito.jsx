@@ -32,4 +32,5 @@ function Carrito({ items, onCambiar, onQuitar, onVaciar, onFinalizar }) {
     </section>
   );
 }
+
 export default Carrito;
